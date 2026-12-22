@@ -3,6 +3,8 @@
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const fichier = p => (window.NORIMA_FICHIERS && window.NORIMA_FICHIERS[p]) || p;
   const el = (n, cls, txt) => { const e = document.createElement(n); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  // Une image qui échoue (réseau, hébergeur) est redemandée trois fois
+  const insiste = (im, src) => { let n = 0; im.onerror = () => { if (n++ < 3) setTimeout(() => { im.src = src + (src.startsWith('data:') ? '' : '?r=' + n); }, 500 * n); }; im.src = src; };
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const anime = !calme && window.gsap && window.ScrollTrigger;
   const racine = document.documentElement;
@@ -164,7 +166,7 @@
     if (k < 0 || k === courant) return; courant = k; xB.drawImage(images[k], 0, 0, 720, 1060); 
     if (!fond && images[0] && images[0].naturalWidth) { fond = true; decor(); }
   }
-  const charge = i => { if (images[i]) return; const m = images[i] = new Image(); m.onload = () => trame(voulu); m.src = chemin(i); };
+  const charge = i => { if (images[i]) return; const m = images[i] = new Image(); m.onload = () => trame(voulu); insiste(m, chemin(i)); };
   let voulu = anime ? 0 : N - 1;
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (anime) for (let i = 0; i < N; i++) charge(i); else { charge(0); charge(N - 1); } } }, { rootMargin: '250% 0px' }).observe($('.montage'));
 
@@ -286,7 +288,7 @@
     document.fonts && document.fonts.ready.then(mesure);
     new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); if (feuC) {
       const froid = ['bowl', 'cesar', 'concombre', 'a-shaker', 'a-cave', 'a-fumee', 'a-flambe', 'a-braises', 'a-feu', 'norima-burger'];
-      [...new Set(PLATS.map(p => p.img))].forEach(nom => { const im = new Image(); im.onload = () => feuC.charge(nom, im, froid.includes(nom) ? 0 : 1); im.src = fichier('img/' + nom + '.webp'); });
+      [...new Set(PLATS.map(p => p.img))].forEach(nom => { const im = new Image(); im.onload = () => feuC.charge(nom, im, froid.includes(nom) ? 0 : 1); insiste(im, fichier('img/' + nom + '.webp')); });
     } }, { rootMargin: '200% 0px' }).observe(sc);
     new IntersectionObserver(es => { if (es[0].isIntersecting) { feuC && feuC.lance(); gsap.ticker.add(tourne); } else { feuC && feuC.arrete(); gsap.ticker.remove(tourne); } }).observe(sc);
     ScrollTrigger.create({ trigger: sc, start: 'top 45%', once: true, onEnter: () => { dedans = true; feuC ? feuC.vise(PLATS[act].img) : (repli.src = fichier('img/' + PLATS[act].img + '.webp')); } });
