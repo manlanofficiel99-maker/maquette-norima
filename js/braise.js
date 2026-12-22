@@ -87,7 +87,9 @@ void main(){
   api.dessine = (ms, dt) => {
     taille();
     if (!B && but && but !== nomA && images[but]) { B = images[but]; nomB = but; B.t0 = ms; P = 0; }
-    if (B) { P += dt / (but === nomB ? 1150 : 480); if (P >= 1) { A = B; nomA = nomB; B = null; nomB = ''; P = 0; } }
+    // Photo pas encore arrivée : fond sombre, jamais la photo d'un autre plat
+    else if (!B && but && but !== nomA && !images[but] && A !== rien) { B = rien; nomB = ''; P = 0; }
+    if (B) { P += dt / (but === nomB ? 950 : 320); if (P >= 1) { A = B; nomA = nomB; B = null; nomB = ''; P = 0; } }
     for (let i = 0; i < 2; i++) souris[i] += (vise[i] - souris[i]) * .05;
     const b = B || A, d = P * P * (3 - 2 * P);
     lie(0, A.t); lie(1, A.s); lie(2, b.t); lie(3, b.s);

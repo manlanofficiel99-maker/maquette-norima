@@ -63,16 +63,17 @@
   reperes.forEach(x => vus.observe(x[1]));
 
   /* ---------- La carte ---------- */
-  // [nom, description, prix, photo du plat, ambiance de cuisine à défaut de photo]
+  // [nom, description, prix, photo]. Règle : la photo montre exactement le plat nommé.
+  // Sans vraie photo, le plat reste dans la liste écrite et n'entre pas dans la roue.
   const CARTE = [
-    ['Burgers', [['Cowboy Burger', 'Bœuf haché, bacon, oignons panés, fromage, sauce barbecue.', '', 'cowboy'], ['Norima Burger', 'Le best-seller de la maison, servi avec ses frites.', '', 'norima-burger']]],
-    ['Grill', [['Porterhouse Black Angus', 'Saisi à la flamme. L’accord de la maison : un tempranillo.', '', 'porterhouse'], ['Ribs', 'Grillés, servis sur planche.', '', 'ribs']]],
-    ['Tex-mex', [['Mix fajitas', 'Bœuf, poulet et crevettes sur plaque chauffante. Guacamole, pico de gallo, riz mexicain, crème, tortillas.', '24 000', 'fajitas'], ['Fajitas de fruits de mer', 'Gambas, crevettes et calamars grillés aux épices mexicaines, mêmes accompagnements.', '26 000', '', 'a-fumee'], ['Tacos', 'Servis bien garnis, à partager ou pas.', '', 'tacos']]],
-    ['Mer et pâtes', [['Mérou au grill', 'Sauce crémeuse, riz blanc, légumes du jour.', '17 000', 'merou'], ['Saumon aux épices de Louisiane', 'Sauce crémeuse aux épinards, riz.', '23 000', '', 'a-flambe'], ['Mérou et crevettes cajun', 'Épices de Louisiane, sauce crémeuse, riz.', '23 000', '', 'a-braises'], ['Gambas grillées', 'Pommes de terre sautées et légumes.', '22 000', '', 'a-feu'], ['Alfredo aux gambas', 'Linguine, gambas aux épices de Louisiane, sauce au parmesan.', '18 000', '', 'a-sauce'], ['Plateau de fruits de mer', 'Selon arrivage.', '', '', 'a-cave']]],
+    ['Burgers', [['Cowboy Burger', 'Bœuf haché, bacon, oignons panés, fromage, sauce barbecue.', '', 'cowboy'], ['Norima Burger', 'Agneau haché épicé, laitue, fromage, mayonnaise et œuf au plat.', '', 'oeuf-burger'], ['Classic Cheese Burger', 'Bœuf haché, oignons, tomates, mayonnaise, fromage.', '', 'norima-burger']]],
+    ['Grill', [['Porterhouse Black Angus', 'Saisi à la flamme. L’accord de la maison : un tempranillo.', '', 'porterhouse'], ['Ribs', 'Travers grillés à l’américaine, servis avec des frites.', '', 'ribs']]],
+    ['Tex-mex', [['Fajitas au poulet', 'Poulet et poivrons sur plaque chauffante. Guacamole, pico de gallo, riz mexicain, crème, tortillas.', '', 'fajitas'], ['Tacos', 'Servis bien garnis, à partager ou pas.', '', 'tacos'], ['Mix fajitas', 'Bœuf, poulet et crevettes sur plaque chauffante. Guacamole, pico de gallo, riz mexicain, crème, tortillas.', '24 000'], ['Fajitas de fruits de mer', 'Gambas, crevettes et calamars grillés aux épices mexicaines, mêmes accompagnements.', '26 000']]],
+    ['Mer et pâtes', [['Mérou au grill', 'Sauce crémeuse, riz blanc, légumes du jour.', '17 000', 'merou'], ['Mérou et crevettes cajun', 'Épices de Louisiane, sauce crémeuse, riz.', '23 000', 'merou-crevettes'], ['Saumon aux épices de Louisiane', 'Filet grillé, sauce crémeuse.', '23 000', 'saumon'], ['Gambas grillées', 'Pommes de terre sautées et légumes.', '22 000', 'gambas'], ['Cajun pasta', 'Poulet, crevettes, chorizo, fettuccine, sauce aux épices de Louisiane.', '', 'cajun-pasta'], ['Alfredo aux gambas', 'Linguine, gambas aux épices de Louisiane, sauce au parmesan.', '18 000'], ['Plateau de fruits de mer', 'Selon arrivage.', '']]],
     ['Fraîcheur', [['Noodle bowl', 'Poulet et crevettes sautés, nem aux crevettes, nouilles, laitue, carottes, soja, concombre, menthe, sauce nem.', '', 'bowl'], ['Salade César', 'Œuf, anchois, parmesan et croûtons.', '', 'cesar']]],
-    ['Cocktails', [['Mojito concombre coriandre', 'Frais, vert, servi en grand verre.', '', 'concombre'], ['Mojito framboise', 'La signature de la maison.', '', '', 'a-shaker']]]
+    ['Cocktails', [['Mojito concombre coriandre', 'Frais, vert, servi en grand verre.', '', 'concombre'], ['Mojito passion', 'Fruit de la passion, menthe et glace.', '', 'mojito-passion'], ['Mojito framboise', 'La signature de la maison.', '']]]
   ];
-  const PLATS = CARTE.flatMap(([, ps], k) => ps.map(([nom, desc, prix, img, amb]) => ({ nom, desc, prix, img: img || amb, amb: !img, k })));
+  const PLATS = CARTE.flatMap(([, ps], k) => ps.filter(p => p[3]).map(([nom, desc, prix, img]) => ({ nom, desc, prix, img, k })));
   const colonnes = [0, 1, 2].map(() => { const d = el('div', 'colonne'); $('.feuille-listes').append(d); return d; });
   CARTE.forEach(([titre, plats], k) => {
     const s = el('section', 'rubrique'); s.style.order = k; s.append(el('h3', '', titre));
@@ -239,11 +240,12 @@
 
   // La carte : une roue de plats, chaque photo brûle et révèle la suivante
   {
-    const sc = $('.carte-scene'), roue = $('.roue'), nav = $('.rubriques'), desc = $('.roue-desc'), prix = $('.roue-prix'), amb = $('.roue-ambiance'), repli = $('.carte-repli'), n = PLATS.length;
+    const sc = $('.carte-scene'), roue = $('.roue'), nav = $('.rubriques'), desc = $('.roue-desc'), prix = $('.roue-prix'), repli = $('.carte-repli'), n = PLATS.length;
     const feuC = window.NorimaBraise ? window.NorimaBraise($('.carte-feu')) : null;
-    if (!feuC) { $('.carte-feu').remove(); repli.hidden = false; }
+    if (!feuC) { $('.carte-feu').remove(); repli.hidden = false; repli.onload = () => { repli.style.opacity = 1; }; }
+    const montre = img => { if (feuC) return feuC.vise(img); repli.style.opacity = 0; repli.src = fichier('img/' + img + '.webp'); };
     const items = PLATS.map(p => { const e = el('p', '', p.nom); roue.append(e); return e; });
-    const premier = CARTE.map((_, k) => PLATS.findIndex(p => p.k === k)), nb = CARTE.map(c => c[1].length);
+    const premier = CARTE.map((_, k) => PLATS.findIndex(p => p.k === k)), nb = CARTE.map((_, k) => PLATS.filter(p => p.k === k).length);
     let st, act = -1, rub = -1, pos = 0, vue = -9, tailles = [], R = 0, dedans = false;
     const A0 = .03, A1 = .95, versP = i => A0 + (A1 - A0) * i / (n - 1);
     const aller = i => { const y = st.start + versP(i) * (st.end - st.start); lenis ? lenis.scrollTo(y, { duration: 1.3 }) : scrollTo(0, y); };
@@ -258,10 +260,9 @@
     const change = i => {
       const p = PLATS[i], monte = i > act; act = i;
       items.forEach((e, j) => e.classList.toggle('actif', j === i));
-      desc.textContent = p.desc; prix.textContent = p.prix ? p.prix + ' FCFA' : ''; amb.classList.toggle('la', p.amb);
-      amb.textContent = p.k === 5 ? 'Au bar' : p.img === 'a-cave' ? 'À la cave' : 'En cuisine';
+      desc.textContent = p.desc; prix.textContent = p.prix ? p.prix + ' FCFA' : '';
       gsap.fromTo([desc, prix], { y: monte ? 26 : -26, opacity: 0 }, { y: 0, opacity: 1, duration: .55, stagger: .06, ease: 'power3.out', overwrite: true });
-      if (dedans) feuC ? feuC.vise(p.img) : (repli.src = fichier('img/' + p.img + '.webp'));
+      if (dedans) montre(p.img);
       if (p.k !== rub) {
         rub = p.k; boutons.forEach((b, k) => k === rub ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
         const b = boutons[rub]; nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
@@ -287,11 +288,11 @@
     mesure(); change(0); addEventListener('resize', mesure);
     document.fonts && document.fonts.ready.then(mesure);
     new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); if (feuC) {
-      const froid = ['bowl', 'cesar', 'concombre', 'a-shaker', 'a-cave', 'a-fumee', 'a-flambe', 'a-braises', 'a-feu', 'norima-burger'];
+      const froid = ['bowl', 'cesar', 'concombre', 'mojito-passion', 'norima-burger', 'oeuf-burger'];
       [...new Set(PLATS.map(p => p.img))].forEach(nom => { const im = new Image(); im.onload = () => feuC.charge(nom, im, froid.includes(nom) ? 0 : 1); insiste(im, fichier('img/' + nom + '.webp')); });
     } }, { rootMargin: '200% 0px' }).observe(sc);
     new IntersectionObserver(es => { if (es[0].isIntersecting) { feuC && feuC.lance(); gsap.ticker.add(tourne); } else { feuC && feuC.arrete(); gsap.ticker.remove(tourne); } }).observe(sc);
-    ScrollTrigger.create({ trigger: sc, start: 'top 45%', once: true, onEnter: () => { dedans = true; feuC ? feuC.vise(PLATS[act].img) : (repli.src = fichier('img/' + PLATS[act].img + '.webp')); } });
+    ScrollTrigger.create({ trigger: sc, start: 'top 45%', once: true, onEnter: () => { dedans = true; montre(PLATS[act].img); } });
   }
   // La carte complète se dessine ligne à ligne
   $$('.rubrique').forEach(r => {

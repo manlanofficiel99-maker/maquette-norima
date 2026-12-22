@@ -121,8 +121,6 @@ button,input,select{font:inherit;color:inherit}
 .roue-detail{position:absolute;z-index:4;left:var(--marge);bottom:clamp(1.8rem,6.5vh,4.5rem);width:min(34rem,40vw);display:grid;gap:.5rem;text-shadow:0 1px 14px rgb(5 14 18/.9)}
 .roue-desc{font-size:clamp(1.1rem,1.35vw,1.45rem);line-height:1.45;text-wrap:pretty}
 .roue-prix{font:400 clamp(1.6rem,2.4vw,2.5rem)/1.1 var(--titre)}
-.roue-ambiance{position:absolute;z-index:4;right:var(--marge);bottom:clamp(1.8rem,6.5vh,4.5rem);font-weight:600;font-size:1rem;opacity:0;transition:opacity .5s;text-shadow:0 1px 10px #000}
-.roue-ambiance.la{opacity:1}
 .feuille{padding:clamp(3rem,6vw,5.5rem) var(--marge) var(--air)}
 .feuille-tete{display:grid;grid-template-columns:1fr minmax(0,24rem);align-items:end;gap:1.5rem 3rem;margin-bottom:clamp(2rem,4vw,3.5rem)}
 .feuille-tete h2{font-size:clamp(2.4rem,6vw,5.6rem)}
@@ -146,11 +144,10 @@ button,input,select{font:inherit;color:inherit}
  .rubriques button{flex:none}
  .roue{top:59%;width:calc(100vw - 2*var(--marge))}
  .roue-detail{width:auto;right:var(--marge);bottom:auto;top:75.5%}
- .roue-ambiance{bottom:auto;top:44%}
  .carte-scene::after{background:linear-gradient(180deg,rgb(5 14 18/.8),transparent 11rem),linear-gradient(0deg,rgb(5 14 18/.7) 25%,transparent 55%)}
  .feuille .btn{width:100%}
 }
-@media (max-width:560px) and (max-height:660px){.carte-haut{top:3.9rem;gap:.35rem}.carte-titre{display:none}.roue{top:53%}.roue-ambiance{top:36%}.roue-detail{top:67.5%;gap:.15rem}.roue-desc{font-size:.95rem;line-height:1.3}.roue-prix{font-size:1.3rem}}
+@media (max-width:560px) and (max-height:660px){.carte-haut{top:3.9rem;gap:.35rem}.carte-titre{display:none}.roue{top:53%}.roue-detail{top:67.5%;gap:.15rem}.roue-desc{font-size:.95rem;line-height:1.3}.roue-prix{font-size:1.3rem}}
 @media (max-width:1000px){.feuille-listes{display:flex;flex-direction:column;align-items:stretch}.colonne{display:contents}}
 @media (max-width:900px){.feuille-tete{grid-template-columns:1fr}}
 @media (max-height:480px) and (orientation:landscape){
